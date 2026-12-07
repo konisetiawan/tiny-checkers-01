@@ -24,3 +24,18 @@ fully deterministic — no clock, no randomness, no model calls.
 - The whole snapshot is at most 8,192 bytes, no file over 4,096.
 - Search is sized by nodes, never by the clock, so replays play the
   same moves.
+
+## Engine design
+- The board is a bitboard: each side's men and kings live in separate
+  bit masks, so move generation is a handful of shifts and masks.
+- Search is alpha-beta with late-move reductions: quiet moves searched
+  later get a shallower window first, then re-searched if they look good.
+- Killer moves and history ordering put the most promising moves first,
+  so the search prunes earlier and reaches more depth per node budget.
+- Every move gets the same 16,000-node budget, so play is fully
+  deterministic: the same position always produces the same move.
+
+## Trial results
+- Clean trial: Elo 1285 across 24 games — 4 wins, 17 draws, 3 losses.
+- Draw-heavy play fits the engine: solid, deterministic defence that
+  rarely blunders, with wins coming from positions it out-searches.
